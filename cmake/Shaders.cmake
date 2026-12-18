@@ -10,7 +10,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(gltf-sample-renderer)
 
 set(GLTF_SHADER_DIR
-    "/home/suraj/work/glTF-Sample-Renderer/source/Renderer/shaders"
+    "${gltf-sample-renderer_SOURCE_DIR}/source/Renderer/shaders"
 )
 
 configure_file(

@@ -117,7 +117,9 @@ class MainBase {
 		PointerMoveEvent& /* event */, Magnum::ArcBall& /* camera */) {}
 };
 
-template <typename T, typename U>
+struct NoArgs {};
+
+template <typename T, typename U = NoArgs>
 	requires std::derived_from<T, MainBase>
 class App : public Magnum::Platform::Application {
 	Magnum::ImGuiIntegration::Context _imgui{Magnum::NoCreate};
@@ -286,7 +288,7 @@ class App : public Magnum::Platform::Application {
 			Configuration conf;
 			conf.setTitle(opts.title)
 				.setSize(conf.size(), dpi)
-				.setWindowFlags(Configuration::WindowFlag::Resizable);
+				.setWindowFlags(GlfwApplication::WindowFlag::Resizable);
 			GLConfiguration glConf;
 			glConf.setSampleCount(dpi.max() < 2 ? 8 : 2);
 			if (!tryCreate(conf, glConf)) {
@@ -313,9 +315,7 @@ class App : public Magnum::Platform::Application {
 		if (std::filesystem::exists(opts.fontpath)) {
 			io.Fonts->Clear();
 			io.FontDefault = io.Fonts->AddFontFromFileTTF(
-				opts.fontpath.c_str(),
-				opts.fontSize * framebufferSize().x() / size.x());
-			io.Fonts->Build();
+				opts.fontpath.c_str(), opts.fontSize);
 		}
 
 		_imgui = Magnum::ImGuiIntegration::Context(
@@ -352,6 +352,10 @@ class App : public Magnum::Platform::Application {
 			argParser(parser, args);
 			parser.parse(arguments.argc, arguments.argv);
 		}
-		main.emplace(opts, args);
+		if constexpr (requires { T(opts, args); }) {
+			main.emplace(opts, args);
+		} else {
+			main.emplace(opts);
+		}
 	}
 };
